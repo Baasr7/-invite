@@ -25,7 +25,7 @@
 .arch-def {position:absolute;width:0;height:0}
 .arch-frame {
   position:relative;container-type:inline-size;isolation:isolate;
-  width:min(69svh,640px,89vw);aspect-ratio:.92;
+  width:min(max(69svh,340px),640px,89vw);aspect-ratio:.92;
   filter:drop-shadow(0 10px 8px #6f3c3026);
 }
 .arch-outer,.arch-lining,.doorway {position:absolute;clip-path:url(#doorway)}
@@ -42,7 +42,7 @@
 .is-open .gate-door.left {transform:rotateY(-97deg)}
 .is-open .gate-door.right {transform:rotateY(97deg)}
 .gate-reveal {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:12% 8% 2%;text-align:center;isolation:isolate;
+  padding:18% 8% 19%;text-align:center;isolation:isolate;
   background:radial-gradient(ellipse at 50% 38%,#fffcf5 20%,#f7e9d6 100%);
 }
 .gate-reveal::before {
@@ -52,7 +52,11 @@
 }
 .gate-reveal .arabic {font-size:clamp(1.35rem,5.3cqw,2.35rem);margin:0}
 .gate-reveal .divider {width:30%;margin:12px auto}
-.gate-reveal .sign {font-size:11cqw;margin:0}
+.gate-reveal h2 {font-size:8cqw;line-height:1.05}
+.gate-reveal .prose {font-size:clamp(.8rem,3.6cqw,1.22rem);line-height:1.3;margin:2cqw auto}
+.gate-reveal .sign {font-size:8.5cqw;line-height:1;margin:0}
+.gate-reveal:focus {outline:0}
+.garden-opening:has(.gate-reveal:target) :is(.gate-door,.nameplate,.open-gate[href="#blessing"]) {visibility:hidden}
 .nameplate {position:absolute;z-index:2;top:22%;left:8%;right:8%;bottom:29.5%;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;padding:4% 1.2% 3.5%;
   color:var(--ink);border:1px solid #b58b72;
@@ -110,7 +114,7 @@
   .garden-opening {padding-inline:max(12px,env(safe-area-inset-left));background:#fbeedc}
   .garden-opening::before {width:65vw;height:35%;top:58px;transform:translate(-23%,-9%)}
   .gate-stage {padding-block:44px 20px}
-  .arch-frame {width:min(91vw,62svh);aspect-ratio:.78}
+  .arch-frame {width:min(91vw,max(320px,62svh));aspect-ratio:.78}
   .nameplate {left:5.5%;right:5.5%;top:23%;bottom:31.5%}
   .nameplate h1 {font-size:15.8cqw}
   .nameplate .divider {margin-bottom:3%}
@@ -146,12 +150,12 @@
 .on-paper::before {content:'';display:block;width:clamp(28px,3.5vw,45px);aspect-ratio:1;margin:0 auto 13px;background:url('/blossom.svg') center / contain no-repeat}
 .reply-sheet {border-radius:var(--frame-radius);overflow:hidden;position:relative;isolation:isolate;border:1px solid #cdb3a3;box-shadow:4px 5px 0 -1px #f9efe2,4px 5px 0 0 #d2b8aa,9px 12px 20px -12px #78455255}
 .reply-sheet::before {content:'';position:absolute;z-index:-1;pointer-events:none;top:0;right:0;width:29%;aspect-ratio:1.35;background:url('/blossom-branch.webp') left top / 130% auto no-repeat;transform:scaleX(-1);opacity:.68}
-.is-readable .open-gate {inset:auto 12% 10%;min-height:44px;padding:0;justify-content:center;opacity:1}
+.is-readable .open-gate {inset:auto 8% 3%;min-height:44px;padding:0;justify-content:center;opacity:1}
 .is-readable .gate-seal {display:none}
 .is-readable .gate-label {background:var(--paper);color:var(--ink);border-color:var(--rule);padding:10px 14px}
 .is-readable .open-gate:focus-visible .gate-label {outline:2px solid var(--ink);outline-offset:3px}
 
-.skip-gate .gate-door,.skip-gate .nameplate,.skip-gate .open-gate {transition:none}
+
 @keyframes chapter-enter {
   from {opacity:0;transform:translateY(16px)}
   to {opacity:1;transform:translateY(0)}

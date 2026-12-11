@@ -32,7 +32,11 @@ function opening() {
       <div class="arch-frame">
         <div class="arch-outer"></div><div class="arch-lining"></div>
         <div class="doorway">
-          <div class="gate-reveal" aria-hidden="true"><span class="arabic" lang="ar" dir="rtl">${esc(cfg.blessing)}</span>${divider}<span class="sign">${names}</span></div>
+          <section id="blessing" class="gate-reveal" tabindex="-1" aria-labelledby="blessing-heading">
+            <p class="arabic" lang="ar" dir="rtl">${esc(cfg.blessing)}</p>
+            ${divider}<h2 id="blessing-heading">Our invitation</h2>
+            <p class="prose">${esc(cfg.invitation)}</p><div class="sign">${names}</div>
+          </section>
           <div class="gate-door left" aria-hidden="true"></div><div class="gate-door right" aria-hidden="true"></div>
         </div>
         <div class="nameplate">
@@ -44,7 +48,7 @@ function opening() {
       </div>
       <div class="threshold" aria-hidden="true"></div>
     </div>
-    <div class="cover-foot"><span>${esc(venue(primary.venue).address.at(-1))} · ${esc(time(primary.start))}</span><a href="#blessing" id="skip">Skip opening ↓</a></div>
+    <div class="cover-foot"><span>${esc(venue(primary.venue).address.at(-1))} · ${esc(time(primary.start))}</span></div>
   </section>`;
 }
 function atmosphere() {
@@ -54,12 +58,6 @@ function atmosphere() {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16V6l10-2v10M9 9l10-2"/><ellipse cx="6.7" cy="17" rx="2.4" ry="1.7"/><ellipse cx="16.7" cy="15" rx="2.4" ry="1.7"/></svg>
       <span>Play music</span></button></div><audio preload="none" loop src="/wedding-music.mp3"></audio><span id="music-status" class="sr-only" role="status"></span>`;
 }
-function blessing() {
-  return `<section id="blessing" tabindex="-1" class="chapter blessing" aria-labelledby="blessing-heading">
-    <p class="arabic" lang="ar" dir="rtl">${esc(cfg.blessing)}</p>
-    ${divider}<h2 id="blessing-heading">Our invitation</h2><p class="prose">${esc(cfg.invitation)}</p>
-    <div class="sign">${names}</div></section>`;
-}
 function family(person, bride) {
   const relation = bride ? 'Daughter' : 'Son';
   return `<article class="family"><p class="kicker">${bride?'The bride':'The groom'}</p><h3>${esc(person.name)}</h3>
@@ -68,7 +66,7 @@ function family(person, bride) {
     <address>${person.address.map(esc).join('<br>')}</address></article>`;
 }
 function couple() {
-  return `<section class="chapter families" aria-label="Bride and groom"><div class="spread">${family(cfg.bride,true)}<div class="join" aria-hidden="true">${flower}</div>${family(cfg.groom,false)}</div></section>`;
+  return `<section id="families" tabindex="-1" class="chapter families" aria-label="Bride and groom"><div class="spread">${family(cfg.bride,true)}<div class="join" aria-hidden="true">${flower}</div>${family(cfg.groom,false)}</div></section>`;
 }
 function countdown() {
   return `<section class="chapter count" aria-labelledby="count-heading"><h2 id="count-heading">Until our ${esc(primary.name)}</h2>
@@ -121,6 +119,6 @@ export function render() {
     ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
     ${image?`<meta property="og:image" content="${esc(image)}"><meta property="og:image:alt" content="${esc(s.title)}">`:''}
     <link rel="preload" href="/fonts/script.woff" as="font" type="font/woff" crossorigin><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/garden.css"><script type="module" src="/app.js"></script>
-    </head><body>${atmosphere()}<main>${[opening,blessing,couple,countdown,celebrations,directions,rsvp,closing].map(fn=>fn()).join('')}</main></body></html>`;
+    </head><body>${atmosphere()}<main>${[opening,couple,countdown,celebrations,directions,rsvp,closing].map(fn=>fn()).join('')}</main></body></html>`;
 }
 export const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#fffaf1"/><text fill="#853c51" x="50%" y="67%" text-anchor="middle" font-family="serif" font-size="32" letter-spacing="-4">${esc(cfg.monogram.join(''))}</text></svg>`;

@@ -6,71 +6,26 @@ const gate = document.querySelector('.open-gate');
 const opening = document.querySelector('.garden-opening');
 const blessing = document.querySelector('#blessing');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let timer = 0;
-let scrollFrame = 0;
-let opened = false;
-function markOpened() {
-  clearTimeout(timer);
-  timer = 0;
-  opened = true;
-  opening.classList.add('is-open','is-readable');
-  gate.setAttribute('aria-label','Read the invitation');
-  gate.querySelector('.gate-label').textContent = 'Read the invitation';
+function openGate() {
+  opening.classList.add('is-open', 'is-readable');
+  blessing.inert = false;
+  gate.href = '#families';
+  gate.setAttribute('aria-label', 'Meet the bride and groom');
+  gate.querySelector('.gate-label').textContent = 'Meet the bride and groom';
 }
-function enterInvitation(smooth = false) {
-  markOpened();
-  cancelAnimationFrame(scrollFrame);
-  scrollFrame = 0;
-  const start = scrollY;
-  const distance = blessing.getBoundingClientRect().top;
-  function arrive() {
-    scrollFrame = 0;
-    blessing.scrollIntoView({behavior:'instant'});
-    blessing.focus({preventScroll:true});
-  }
-  if (!smooth || reduce.matches || Math.abs(distance) < 2) { arrive(); return; }
-  let previous = performance.now();
-  let elapsed = 0;
-  function advance(now) {
-    // A delayed first paint must not consume the entire transition.
-    elapsed += Math.min(100, Math.max(0, now - previous));
-    previous = now;
-    const t = Math.min(1, elapsed / 520);
-    if (t === 1) { arrive(); return; }
-    const eased = (1 - Math.cos(Math.PI * t)) / 2;
-    window.scrollTo({top:start + distance * eased, behavior:'instant'});
-    scrollFrame = requestAnimationFrame(advance);
-  }
-  scrollFrame = requestAnimationFrame(advance);
-}
+blessing.inert = true;
+if (location.hash === '#blessing') openGate();
 gate.addEventListener('click', event => {
   event.preventDefault();
-  if (timer) return;
-  if (opened) { enterInvitation(true); return; }
-  if (reduce.matches || !event.detail) { enterInvitation(); return; }
-  opening.classList.add('is-open');
-  timer = setTimeout(() => enterInvitation(true), 1240);
+  if (!opening.classList.contains('is-open')) {
+    openGate();
+    blessing.focus({preventScroll:true});
+    return;
+  }
+  const families = document.querySelector('#families');
+  families.focus({preventScroll:true});
+  families.scrollIntoView({behavior:reduce.matches ? 'instant' : 'smooth'});
 });
-document.querySelector('#skip').addEventListener('click', event => {
-  event.preventDefault();
-  opening.classList.add('skip-gate');
-  enterInvitation(true);
-});
-function interruptOpening() {
-  if (timer) markOpened();
-  cancelAnimationFrame(scrollFrame);
-  scrollFrame = 0;
-}
-addEventListener('wheel', interruptOpening, {passive:true});
-addEventListener('pointerdown', () => {
-  cancelAnimationFrame(scrollFrame);
-  scrollFrame = 0;
-}, {passive:true});
-addEventListener('touchmove', interruptOpening, {passive:true});
-addEventListener('keydown', e => {
-  if (['ArrowDown','ArrowUp','PageDown','PageUp','End','Home','Tab',' '].includes(e.key)) interruptOpening();
-});
-reduce.addEventListener('change', () => { if (reduce.matches && (timer || scrollFrame)) enterInvitation(); });
 initMusic();
 initPetals(reduce);
 
@@ -192,10 +147,10 @@ function initChapterReveals() {
       observer.observe(node);
     }
   }
-  for (const node of document.querySelectorAll('.gate-stage, .family, .ceremony, .venues article, .reply-sheet, .parting-inner')) {
+  for (const node of document.querySelectorAll('.family, .ceremony, .venues article, .reply-sheet, .parting-inner')) {
     watch([node]);
   }
-  for (const chapter of document.querySelectorAll('.blessing, .count, .closing')) {
+  for (const chapter of document.querySelectorAll('.count, .closing')) {
     watch([...chapter.children].filter(node => !node.matches('.parting-blessing')));
   }
   // Tab navigation must always surface the focused control immediately.
