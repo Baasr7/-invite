@@ -99,7 +99,7 @@ function rsvp() {
     <noscript>Enable JavaScript to send your RSVP.</noscript></div></section>`;
 }
 function closing() {
-  return `<section class="chapter closing" aria-labelledby="closing-heading"><div class="closing-mark">${paper()}${mark}</div>
+  return `<section class="chapter closing" aria-labelledby="closing-heading"><div class="closing-mark">${paper()}<img src="/closing-monogram.webp" alt="S &amp; S" width="76" height="82"></div>
     <h2 id="closing-heading">With Love</h2><p>${esc(cfg.closing)}</p>
     <p class="compliments">${esc(cfg.compliments)}</p>
     ${cfg.contacts.map(c=>`<p>${esc(c.name)} ${c.phone?`<a aria-label="Call ${esc(c.name)}" href="tel:${esc(c.phone)}">Call</a>`:''} ${c.whatsapp?`<a aria-label="Message ${esc(c.name)} on WhatsApp" href="https://wa.me/${c.whatsapp.replace(/\D/g,'')}">WhatsApp</a>`:''}</p>`).join('')}

@@ -114,7 +114,7 @@ input[type=radio],input[type=checkbox] {height:20px;width:20px;accent-color:var(
 .submit:disabled {opacity:.65;cursor:wait}
 #reply-status:not(:empty) {margin-top:20px}
 .closing-mark {position:relative;isolation:isolate;width:140px;aspect-ratio:1.24;display:grid;place-items:center;margin-bottom:30px}
-.closing-mark .mark {font-size:3.4rem}
+.closing-mark img {display:block;object-fit:contain}
 .closing>p {max-width:38em}
 .compliments {border-top:1px solid var(--rule);padding-top:18px;margin-top:40px;font-style:italic}
 @media(hover:hover) and (pointer:fine) {
@@ -185,7 +185,6 @@ h1 small {font:500 .76rem/1.5 var(--body);display:block;text-transform:uppercase
 .sign i {font-family:var(--body);font-size:.55em;vertical-align:middle}
 .chapter h2 {font-weight:500}
 .reply-sheet {border-width:1px;border-style:solid none}
-.closing-mark .mark {letter-spacing:-.25em;padding-right:.25em}
 @media(max-width:650px) {
   h1 {font-size:clamp(3.45rem,13.7vw,5.5rem)}
   h1 small {margin:8px 0 4px}
