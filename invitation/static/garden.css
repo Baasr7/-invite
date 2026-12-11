@@ -1,0 +1,172 @@
+/* A printed garden with a hinged two-leaf entrance. */
+.garden-opening {
+  background:#f9eddb;
+  grid-template-rows:auto 1fr auto; min-height:100svh;
+}
+.garden-opening::after {
+  content:'';position:absolute;inset:-5px;z-index:-1;pointer-events:none;
+  background:url('/garden.webp') center bottom / cover no-repeat;
+}
+.garden-opening.is-open::after {filter:blur(2px)}
+.garden-opening::before {
+  content:'';position:absolute;top:0;left:0;width:min(32vw,520px);height:38%;pointer-events:none;
+  background:url('/blossom-branch.webp') left top / contain no-repeat;
+  transform:translate(-16%,-7%);opacity:.88;
+}
+.garden-opening .mast {justify-content:flex-start;gap:15px;border:0;padding:4px 0;min-height:48px}
+.garden-opening .mast>span:last-child {letter-spacing:.17em;font-size:.73rem}
+.mast .mini-mark {color:#622b3e;line-height:1.16}
+.garden-opening .cover-foot {border:0;color:#4f2a37;align-self:end;z-index:2}
+.cover-foot>span,.cover-foot>a {
+  padding:3px 9px;background:#fffaefec;border-radius:2px;
+}
+.cover-foot>a {min-height:44px}
+.gate-stage {position:relative;display:grid;align-content:center;justify-items:center;min-width:0;padding:14px 0 18px}
+.arch-def {position:absolute;width:0;height:0}
+.arch-frame {
+  position:relative;container-type:inline-size;isolation:isolate;
+  width:min(69svh,640px,89vw);aspect-ratio:.92;
+  filter:drop-shadow(0 10px 8px #6f3c3026);
+}
+.arch-outer,.arch-lining,.doorway {position:absolute;clip-path:url(#doorway)}
+.arch-outer {inset:0;background:linear-gradient(106deg,#9b7566 0%,#f5ddbf 17%,#edd0af 40%,#fbebd4 55%,#d4ad92 80%,#9b6c5d)}
+.arch-lining {inset:1.25% 1.15% .9%;background:linear-gradient(105deg,#b38b73,#f0d5b6 15%,#a27b67 53%,#dec2a3 89%,#8d655a)}
+.doorway {inset:2.3% 2.55% 1.75%;background:var(--paper);perspective:1200px;isolation:isolate;overflow:hidden}
+.gate-door {position:absolute;top:0;bottom:0;width:50.12%;z-index:1;
+  transition:transform 1000ms cubic-bezier(.35,0,.15,1) 75ms;backface-visibility:hidden;
+}
+.gate-door::before {content:'';position:absolute;inset:0;background:url('/gate-leaf.svg') center / 100% 100% no-repeat}
+.gate-door.left {left:0;transform-origin:left center}
+.gate-door.right {right:0;transform-origin:right center}
+.gate-door.right::before {transform:scaleX(-1)}
+.is-open .gate-door.left {transform:rotateY(-97deg)}
+.is-open .gate-door.right {transform:rotateY(97deg)}
+.gate-reveal {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12% 8% 2%;text-align:center;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 38%,#fffcf5 20%,#f7e9d6 100%);
+}
+.gate-reveal::before {
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/card-flowers.webp') left -1.5cqw bottom -3cqw / auto 37% no-repeat;
+  opacity:.68;
+}
+.gate-reveal .arabic {font-size:clamp(1.35rem,5.3cqw,2.35rem);margin:0}
+.gate-reveal .divider {width:30%;margin:12px auto}
+.gate-reveal .sign {font-size:11cqw;margin:0}
+.nameplate {position:absolute;z-index:2;top:22%;left:8%;right:8%;bottom:29.5%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:4% 1.2% 3.5%;
+  color:var(--ink);border:1px solid #b58b72;
+  border-radius:50% 50% 8% 8% / 10% 10% 6% 6%;
+  background:radial-gradient(ellipse at 50% 43%,#fffaf0 38%,#f6e7d5 100%);
+  box-shadow:0 0 0 3px #ebd7b7,0 0 0 4px #b89a80,0 4px 11px #44203455;
+  transition:opacity 200ms var(--ease),transform 330ms var(--ease);
+}
+.nameplate::before {content:'';position:absolute;inset:5px;border:1px solid #c3a58a;border-radius:inherit;pointer-events:none}
+.nameplate .divider {width:27%;margin-bottom:1.8%;height:3.8cqw}
+.nameplate .flower {width:3.5cqw;height:3.5cqw}
+.nameplate .kicker {font-size:clamp(.65rem,2.1cqw,.9rem);letter-spacing:.2em;line-height:1.15}
+.nameplate h1 {font-size:14.5cqw;line-height:.92;margin:.06em 0 0}
+.nameplate h1 small {font-size:clamp(.59rem,1.7cqw,.75rem);line-height:1.05;margin:.55em 0 .4em;letter-spacing:.22em}
+.nameplate .cover-date {font-size:clamp(.65rem,2.35cqw,1rem);letter-spacing:.17em;margin:.65em 0 0}
+.open-gate {position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding-top:80.2%;color:#fff0d1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.open-gate:focus-visible {outline:none}
+.open-gate:focus-visible .gate-seal {outline:3px solid var(--paper);outline-offset:5px}
+.gate-seal {width:11cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:47% 50% 46% 49%;color:#fce1b8;
+  background:linear-gradient(135deg,#af6a75,#79364d 62%,#ac626a);
+  box-shadow:inset 2px 2px 3px #d69a93,inset -2px -2px 3px #401721,0 2px 4px #42162770;
+  outline:1px solid #d8ae8d;position:relative;transition:transform 140ms var(--ease)}
+.gate-seal::before {content:'';position:absolute;inset:7%;border:2px double #d7ae98;border-radius:50%}
+.gate-seal .mark {font-size:6.1cqw;letter-spacing:-.28em;padding-right:.28em}
+.gate-label {border-radius:var(--control-radius);font:600 clamp(.7rem,2.2cqw,.93rem)/1 var(--label);letter-spacing:.15em;text-transform:uppercase;
+  padding:.45em .7em;margin-top:.65em;background:#663247;border:1px solid #c99d87}
+.is-open .nameplate {opacity:0;transform:translateY(-5px) scale(.985)}
+.is-open .open-gate {opacity:0;transition:opacity 170ms var(--ease)}
+.threshold {width:min(73svh,669px,92vw);height:10px;background:linear-gradient(#efdbc4,#bf9c82 45%,#e2c3a5 55%,#ac8675);clip-path:polygon(2% 0,98% 0,100% 100%,0 100%)}
+.music-control {position:fixed;z-index:15;top:max(17px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));
+  display:inline-flex;align-items:center;gap:8px;border:1px solid #b68983;background:#fff8eefa;color:var(--ink);
+  border-radius:100px;padding:0 15px;min-height:44px;cursor:pointer;box-shadow:0 2px 9px #65364615;
+  font:600 .79rem var(--label);letter-spacing:.07em;text-transform:uppercase}
+.music-control.playing {background:#803f52;color:#fff2de}
+.music-control svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.music-control svg ellipse {fill:currentColor}
+.petal-field {position:fixed;inset:0;z-index:12;overflow:hidden;pointer-events:none;contain:strict}
+.petal-field i {position:absolute;display:block;opacity:0;pointer-events:none;will-change:transform,opacity}
+.cherry-flower {background:url('/blossom.svg') center / contain no-repeat}
+.loose-petal {border-radius:85% 25% 78% 30%;background:radial-gradient(ellipse at 65% 25%,#ffdae5 5%,#efa6b8 55%,#c46f89);border:1px solid #c885955c}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.blessing,.closing,.families {position:relative;isolation:isolate;overflow:hidden}
+.blessing::before,.closing::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/blossom-branch.webp') left -75px top -36px / min(35vw,500px) auto no-repeat;opacity:.66}
+.blessing::after,.closing::after {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/card-flowers.webp') right -36px bottom -36px / min(19vw,250px) auto no-repeat;opacity:.51}
+.families {background:linear-gradient(90deg,#ecd6cb,#fcf4e8 16% 84%,#ecd6cb)}
+.families::before {border-radius:var(--frame-radius);content:'';position:absolute;inset:20px max(10px,5vw);border:3px double var(--rule);pointer-events:none;z-index:-1}
+.venues article::before {content:'';display:block;margin:0 auto 20px;width:32px;height:32px;background:url('/blossom.svg') center / contain no-repeat}
+.closing-mark {background:none}
+.closing-mark::after {content:'';position:absolute;inset:-21% -25%;pointer-events:none;background:url('/blossom-branch.webp') left top / 72% auto no-repeat}
+@media(hover:hover) and (pointer:fine) {.open-gate:hover .gate-seal {transform:translateY(-2px)}.music-control:hover {border-color:#75394b}}
+@media(max-width:650px) {
+  .garden-opening {padding-inline:max(12px,env(safe-area-inset-left));background:#fbeedc}
+  .garden-opening::before {width:65vw;height:35%;top:58px;transform:translate(-23%,-9%)}
+  .gate-stage {padding-block:44px 20px}
+  .arch-frame {width:min(91vw,62svh);aspect-ratio:.78}
+  .nameplate {left:5.5%;right:5.5%;top:23%;bottom:31.5%}
+  .nameplate h1 {font-size:15.8cqw}
+  .nameplate .divider {margin-bottom:3%}
+  .open-gate {padding-top:91.5%}
+  .gate-seal {width:13.5cqw}
+  .gate-seal .mark {font-size:8cqw}
+  .threshold {width:min(94vw,65svh)}
+  .garden-opening .mast {gap:9px}
+  .garden-opening .mast>span:last-child {font-size:.67rem;letter-spacing:.12em}
+  .music-control {right:12px;top:max(16px,env(safe-area-inset-top));padding-inline:10px;font-size:.72rem}
+  .blessing::before,.closing::before {background-position:left -26px top -9px;background-size:42vw}
+  .families {padding-inline:30px}
+}
+@media(prefers-reduced-motion:reduce) {.petal-field {display:none}}
+.garden-opening::before {top:48px}
+.garden-opening .cover-foot {border-radius:var(--control-radius);margin-inline:calc(-1 * clamp(12px,2.5vw,40px));padding:0 clamp(8px,1.2vw,20px);background:linear-gradient(90deg,#fff8ebe6,#fff8ebbb 40% 60%,#fff8ebe6);border-block:1px solid #b0917555}
+.cover-foot>span,.cover-foot>a {background:transparent}
+.closing {padding-bottom:0}
+.closing::after {background-position:right -36px top 45px}
+.parting-blessing {margin-top:clamp(55px,7vw,100px);margin-inline:calc(-1 * max(22px,env(safe-area-inset-left)))!important;
+  padding:clamp(40px,6vw,82px) 20px;background:radial-gradient(ellipse at 50% 0,#703141,#501a28 80%);color:#fff3d7;border-top:4px double #b68e72}
+.parting-inner {max-width:960px;margin:auto}
+.parting-blessing .divider {width:110px;margin:0 auto 12px;color:#dac096}
+.parting-blessing .divider::before,.parting-blessing .divider::after {background:currentColor}
+.parting-blessing .flower {width:15px;height:15px}
+.parting-blessing .arabic {font:400 clamp(1.65rem,3.65vw,3.1rem)/1.95 serif;max-width:29em;text-wrap:balance;margin:0 auto}
+.parting-blessing .translation {font:italic 500 clamp(1.06rem,1.9vw,1.4rem)/1.5 var(--body);margin:8px auto 0;text-wrap:balance}
+@media(max-width:650px) {
+  .garden-opening::after {inset:25% -5px -5px;background-size:auto 100%;mask-image:linear-gradient(transparent,#000 20%)}
+  .garden-opening .cover-foot {margin-inline:-12px}
+  .garden-opening::before {top:65px}
+}
+.on-paper::before {content:'';display:block;width:clamp(28px,3.5vw,45px);aspect-ratio:1;margin:0 auto 13px;background:url('/blossom.svg') center / contain no-repeat}
+.reply-sheet {border-radius:var(--frame-radius);overflow:hidden;position:relative;isolation:isolate;border:1px solid #cdb3a3;box-shadow:4px 5px 0 -1px #f9efe2,4px 5px 0 0 #d2b8aa,9px 12px 20px -12px #78455255}
+.reply-sheet::before {content:'';position:absolute;z-index:-1;pointer-events:none;top:0;right:0;width:29%;aspect-ratio:1.35;background:url('/blossom-branch.webp') left top / 130% auto no-repeat;transform:scaleX(-1);opacity:.68}
+.is-readable .open-gate {inset:auto 12% 10%;min-height:44px;padding:0;justify-content:center;opacity:1}
+.is-readable .gate-seal {display:none}
+.is-readable .gate-label {background:var(--paper);color:var(--ink);border-color:var(--rule);padding:10px 14px}
+.is-readable .open-gate:focus-visible .gate-label {outline:2px solid var(--ink);outline-offset:3px}
+
+.skip-gate .gate-door,.skip-gate .nameplate,.skip-gate .open-gate {transition:none}
+@keyframes chapter-enter {
+  from {opacity:0;transform:translateY(16px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .reveal-pending {opacity:0}
+  .reveal-enter {animation:chapter-enter 680ms cubic-bezier(.22,1,.36,1)}
+  .reveal-pending:focus-within {opacity:1}
+}
+.invitation-controls {position:fixed;z-index:15;top:max(17px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:flex;align-items:center;gap:6px}
+.invitation-controls .music-control {position:static}
+.drift-control {width:44px;height:44px;border:1px solid #b68983;border-radius:50%;cursor:pointer;position:relative;background:#fff8ee url('/blossom.svg') center / 26px 26px no-repeat;color:var(--ink)}
+.drift-control span {position:absolute;bottom:2px;right:2px;font:700 11px/15px system-ui;background:var(--paper);border-radius:50%;width:15px;text-align:center}
+.ambient-field {position:fixed;inset:0;z-index:11;overflow:hidden;pointer-events:none;contain:strict}
+.ambient-field i {position:absolute;display:block;top:-4vh;opacity:0}
+@media(max-width:650px) {.invitation-controls {top:max(16px,env(safe-area-inset-top));right:12px}}
+@media(max-width:360px) {.music-control span {display:none}.music-control {width:44px;justify-content:center}}
+@media(prefers-reduced-motion:reduce),print {.ambient-field,.drift-control {display:none}}
