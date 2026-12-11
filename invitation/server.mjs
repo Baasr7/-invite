@@ -4,15 +4,25 @@ import {fileURLToPath} from 'node:url';
 import {resolve,dirname} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import cfg from './weddingConfig.mjs';
+import {handleRsvp} from './lib/rsvp.mjs';
 import {render,favicon} from './render.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const database = resolve(process.env.RSVP_DB || resolve(root,'data/replies.sqlite'));
-await mkdir(dirname(database),{recursive:true,mode:0o700});
-const db = new DatabaseSync(database);
-db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS replies (token TEXT PRIMARY KEY, guest TEXT NOT NULL, attendance TEXT NOT NULL, guests INTEGER NOT NULL, events TEXT NOT NULL, received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
-const insert = db.prepare('INSERT INTO replies(token,guest,attendance,guests,events) VALUES(?,?,?,?,?) ON CONFLICT(token) DO NOTHING');
-const lookup = db.prepare('SELECT guest,attendance,guests,events FROM replies WHERE token=?');
+async function localStore() {
+  const database = resolve(process.env.RSVP_DB || resolve(root,'data/replies.sqlite'));
+  await mkdir(dirname(database),{recursive:true,mode:0o700});
+  const db = new DatabaseSync(database);
+  db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS replies (token TEXT PRIMARY KEY, guest TEXT NOT NULL, attendance TEXT NOT NULL, guests INTEGER NOT NULL, events TEXT NOT NULL, received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+  const insert = db.prepare('INSERT INTO replies(token,guest,attendance,guests,events) VALUES(?,?,?,?,?) ON CONFLICT(token) DO NOTHING');
+  const lookup = db.prepare('SELECT guest,attendance,guests,events FROM replies WHERE token=?');
+  return ({token, guest, attendance, guests, events}) => {
+    const result = insert.run(token, guest, attendance, guests, events);
+    return result.changes ? null : lookup.get(token);
+  };
+}
+const save = process.env.DATABASE_URL
+  ? (await import('./lib/postgres.mjs')).savePostgres
+  : await localStore();
 const files = new Map([
   ['/gate-leaf.svg',['static/gate-leaf.svg','image/svg+xml']],['/blossom.svg',['static/blossom.svg','image/svg+xml']],
   ['/garden.webp',['static/garden.webp','image/webp']],['/blossom-branch.webp',['static/blossom-branch.webp','image/webp']],
@@ -30,40 +40,17 @@ function json(res,code,body) {
   res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});
   res.end(JSON.stringify(body));
 }
-async function rsvp(req,res) {
-  if (req.headers['content-type']?.split(';')[0] !== 'application/json') return json(res,415,{message:'Send a JSON reply.'});
-  const chunks = []; let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if(size>4096) return json(res,413,{message:'The reply is too long.'});
-    chunks.push(chunk);
-  }
-  let data;
-  try {data = JSON.parse(Buffer.concat(chunks).toString())} catch {return json(res,400,{message:'The reply could not be read.'})}
-  if (!data || typeof data!=='object') return json(res,400,{message:'Please check the reply.'});
-  const {token,guest,attendance,guests,events} = data;
-  const attending = attendance==='yes';
-  const ids = cfg.ceremonies.map(c=>c.id);
-  if (typeof token!=='string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(token)
-    || typeof guest!=='string' || !guest.trim() || guest.length>120 || !['yes','no'].includes(attendance)
-    || !Number.isInteger(guests) || guests<0 || guests>cfg.rsvp.maxAccompanying || (!attending && guests!==0)
-    || !Array.isArray(events) || events.some(id=>!ids.includes(id)) || new Set(events).size!==events.length
-    || attending!==Boolean(events.length)) return json(res,422,{message:'Please check your name, attendance and guest details.'});
-  const selected=JSON.stringify(events.slice().sort());
-  const result=insert.run(token,guest.trim(),attendance,guests,selected);
-  if (!result.changes) {
-    const prior=lookup.get(token);
-    if(prior.guest!==guest.trim() || prior.attendance!==attendance || prior.guests!==guests || prior.events!==selected)
-      return json(res,409,{message:'Your earlier reply was saved. Please contact the family to change it.'});
-  }
-  json(res,result.changes?201:200,{stored:true});
-}
 const server = http.createServer(async (req,res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   try {
     const path = new URL(req.url,'http://localhost').pathname;
-    if(path===cfg.rsvp.endpoint && req.method==='POST') return await rsvp(req,res);
+    if(path===cfg.rsvp.endpoint && req.method==='POST') {
+      const request = new Request('http://localhost'+path,{method:'POST',headers:req.headers,body:req,duplex:'half'});
+      const result = await handleRsvp(request,save);
+      res.writeHead(result.status,Object.fromEntries(result.headers));
+      return res.end(await result.text());
+    }
     if(!['GET','HEAD'].includes(req.method)) return json(res,405,{message:'Method not supported.'});
     let type,body;
     if(path==='/' || path==='/wedding-invitation') {type='text/html; charset=utf-8';body=html}
