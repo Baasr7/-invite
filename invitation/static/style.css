@@ -71,6 +71,7 @@ button,a,input {touch-action:manipulation}
 .family {max-width:26em;margin:auto}
 .family h3 {margin:.4em 0 .45em}
 .family p+p,.family address {margin-top:1em}
+.family address + p {margin-top:.5em}
 address {font-style:normal}
 .family address,.venues address {font-style:italic;color:var(--muted)}
 .join {font-size:3.5rem;color:var(--muted);display:grid;justify-items:center;gap:20px}
