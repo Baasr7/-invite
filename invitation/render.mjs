@@ -62,8 +62,8 @@ function family(person, bride) {
   const relation = bride ? 'Daughter' : 'Son';
   return `<article class="family"><p class="kicker">${bride?'The bride':'The groom'}</p><h3>${esc(person.name)}</h3>
     <p>${relation} of <strong>${esc(person.parents)}</strong></p>
-    ${person.grandparents?.length ? '<p>Grand'+relation.toLowerCase()+' of<br>'+person.grandparents.map(pair => '<strong>'+esc(pair)+'</strong>').join('<br>and<br>')+'</p>':''}
-    <address>${person.address.map(esc).join('<br>')}</address></article>`;
+    <address>${person.address.map(esc).join('<br>')}</address>
+    ${person.grandparents?.length ? '<p>Grand'+relation.toLowerCase()+' of<br>'+person.grandparents.map(pair => '<strong>'+esc(pair)+'</strong>').join('<br>and<br>')+'</p>':''}</article>`;
 }
 function couple() {
   return `<section id="families" tabindex="-1" class="chapter families" aria-label="Bride and groom"><div class="spread">${family(cfg.bride,true)}<div class="join" aria-hidden="true">${flower}</div>${family(cfg.groom,false)}</div></section>`;
