@@ -108,7 +108,6 @@
 .families::before {border-radius:var(--frame-radius);content:'';position:absolute;inset:20px max(10px,5vw);border:3px double var(--rule);pointer-events:none;z-index:-1}
 .venues article::before {content:'';display:block;margin:0 auto 20px;width:32px;height:32px;background:url('/blossom.svg') center / contain no-repeat}
 .closing-mark {background:none}
-.closing-mark::after {content:'';position:absolute;inset:-21% -25%;pointer-events:none;background:url('/blossom-branch.webp') left top / 72% auto no-repeat}
 @media(hover:hover) and (pointer:fine) {.open-gate:hover .gate-seal {transform:translateY(-2px)}.music-control:hover {border-color:#75394b}}
 @media(max-width:650px) {
   .garden-opening {padding-inline:max(12px,env(safe-area-inset-left));background:#fbeedc}
