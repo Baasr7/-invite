@@ -27,11 +27,9 @@ export function initMusic() {
 }
 
 const random = (low, high) => low + Math.random() * (high-low);
-function initDriftingBlossoms(reducedMotion) {
+function initDriftingBlossoms(reducedMotion, isPaused) {
   const field = document.querySelector('.ambient-field');
-  const button = document.querySelector('.drift-control');
   const narrow = matchMedia('(max-width:650px)');
-  let paused = false;
 
   function drift(flower, side, progress = 0) {
     const duration = random(16000, 24000);
@@ -59,8 +57,7 @@ function initDriftingBlossoms(reducedMotion) {
       for (const animation of flower.getAnimations()) animation.cancel();
       flower.remove();
     }
-    button.hidden = reducedMotion.matches;
-    if (paused || document.hidden || reducedMotion.matches) return;
+    if (isPaused() || document.hidden || reducedMotion.matches) return;
     const count = narrow.matches ? 3 : 5;
     for (let i = 0; i < count; i++) {
       const flower = document.createElement('i');
@@ -70,30 +67,25 @@ function initDriftingBlossoms(reducedMotion) {
       drift(flower, i % 2 ? -1 : 1, (i + random(0.32,0.68)) / count);
     }
   }
-  button.addEventListener('click', () => {
-    paused = !paused;
-    const label = paused ? 'Resume drifting blossoms' : 'Pause drifting blossoms';
-    button.title = label;
-    button.setAttribute('aria-label',label);
-    button.firstElementChild.textContent = paused ? '▸' : 'Ⅱ';
-    refresh();
-  });
   document.addEventListener('visibilitychange', refresh);
   reducedMotion.addEventListener('change', refresh);
   narrow.addEventListener('change', refresh);
   refresh();
+  return refresh;
 }
 
 export function initPetals(reducedMotion) {
   if (!Element.prototype.animate) return;
-  initDriftingBlossoms(reducedMotion);
+  const button = document.querySelector('.drift-control');
+  let paused = false;
+  const refreshDrift = initDriftingBlossoms(reducedMotion, () => paused);
   const layer = document.querySelector('.petal-field');
   const finePointer = matchMedia('(pointer:fine)');
   let lastSpawn = -Infinity, lastContact = -Infinity, lastY = scrollY, travel = 0;
   let finger = null, mouse = null;
 
   function release(x, y, wind, lift, bloom = true) {
-    if (document.hidden || reducedMotion.matches) return;
+    if (paused || document.hidden || reducedMotion.matches) return;
     const limit = innerWidth < 650 ? 12 : 18;
     if (layer.childElementCount >= limit) return;
     const element = document.createElement('i');
@@ -133,21 +125,22 @@ export function initPetals(reducedMotion) {
   }
   // Touch events continue during native scrolling after the browser cancels pointermove.
   addEventListener('touchstart', e=>{
-    const t=e.touches[0]; if (!t) return;
+    const t=e.touches[0]; if (paused || !t || button.contains(e.target)) return;
     finger={x:t.clientX,y:t.clientY}; burst(finger.x,finger.y);
   },{passive:true});
   addEventListener('touchmove', e=>{
-    const t=e.touches[0]; if (!t) return;
+    const t=e.touches[0]; if (paused || !t || button.contains(e.target)) return;
     lastContact=performance.now();finger=trace(t.clientX,t.clientY,finger);
   },{passive:true});
   addEventListener('touchend', ()=>{finger=null;},{passive:true});
   addEventListener('touchcancel', ()=>{finger=null;},{passive:true});
-  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')burst(e.clientX,e.clientY);},{passive:true});
+  addEventListener('pointerdown',e=>{if(!paused && e.pointerType!=='touch' && !button.contains(e.target))burst(e.clientX,e.clientY);},{passive:true});
   addEventListener('pointermove',e=>{
-    if(e.pointerType!=='touch' && finePointer.matches) mouse=trace(e.clientX,e.clientY,mouse);
+    if(!paused && e.pointerType!=='touch' && finePointer.matches && !button.contains(e.target)) mouse=trace(e.clientX,e.clientY,mouse);
   },{passive:true});
   addEventListener('scroll',()=>{
     const delta = scrollY-lastY; lastY=scrollY;
+    if (paused) return;
     travel+=Math.abs(delta);
     if (reducedMotion.matches || delta===0 || performance.now()-lastContact<180 || performance.now()-lastSpawn<105 || travel<24) return;
     travel=0;
@@ -162,6 +155,26 @@ export function initPetals(reducedMotion) {
       child.remove();
     }
   }
-  reducedMotion.addEventListener('change',clear);
+  function updateButton() {
+    const label = paused ? 'Resume blossoms' : 'Pause blossoms';
+    button.hidden = reducedMotion.matches;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.firstElementChild.textContent = paused ? '▸' : 'Ⅱ';
+  }
+  button.addEventListener('click', () => {
+    paused = !paused;
+    finger = mouse = null;
+    travel = 0;
+    lastY = scrollY;
+    clear();
+    refreshDrift();
+    updateButton();
+  });
+  updateButton();
+  reducedMotion.addEventListener('change', () => {
+    clear();
+    updateButton();
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
 }
