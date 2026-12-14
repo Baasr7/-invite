@@ -8,6 +8,9 @@
   background:url('/garden.webp') center bottom / cover no-repeat;
 }
 .garden-opening.is-open::after {filter:blur(2px)}
+@media(prefers-reduced-motion:no-preference) {
+  .garden-opening::after {filter:blur(0);transition:filter 750ms ease-in-out}
+}
 .garden-opening::before {
   content:'';position:absolute;top:0;left:0;width:min(32vw,520px);height:38%;pointer-events:none;
   background:url('/blossom-branch.webp') left top / contain no-repeat;
