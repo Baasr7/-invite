@@ -176,3 +176,27 @@
 @media(max-width:650px) {.invitation-controls {top:max(16px,env(safe-area-inset-top));right:12px}}
 @media(max-width:360px) {.music-control span {display:none}.music-control {width:44px;justify-content:center}}
 @media(prefers-reduced-motion:reduce),print {.ambient-field,.drift-control {display:none}}
+
+.count {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding-block:clamp(100px,10vw,165px) clamp(150px,16vw,260px);
+}
+.count::before {
+  content:'';
+  position:absolute;
+  inset:-4px;
+  z-index:-1;
+  pointer-events:none;
+  background:var(--paper) url('/countdown-desktop.webp') center bottom / cover no-repeat;
+  filter:blur(2px);
+}
+@media (max-width:650px) {
+  .count {padding-block:clamp(105px,30vw,160px) clamp(160px,43vw,240px)}
+  .count::before {background-image:url('/countdown-phone.webp')}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .count::before {transition:filter 750ms ease-in-out}
+  .count:has(>h2.reveal-pending)::before {filter:blur(0)}
+}
