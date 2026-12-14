@@ -74,11 +74,29 @@ function countdown() {
     <p id="celebration-message" hidden>Our wedding day has arrived!</p>
     <time datetime="${esc(primary.start)}">${esc(fullDate)} · ${esc(time(primary.start))} IST</time></section>`;
 }
+function calendarLink(ceremony) {
+  const stamp = value => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const escapeText = value => value.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const place = venue(ceremony.venue);
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding Invitation//Calendar//EN',
+    'BEGIN:VEVENT', 'UID:' + ceremony.id + '@suhana-weds-sakeer.vercel.app',
+    'DTSTAMP:' + stamp(Date.now()), 'DTSTART:' + stamp(ceremony.start),
+    ...(ceremony.end ? ['DTEND:' + stamp(ceremony.end)] : []),
+    'SUMMARY:' + escapeText(cfg.bride.first + ' & ' + cfg.groom.first + ' — ' + ceremony.name),
+    'LOCATION:' + escapeText([place.name, ...place.address].join(', ')),
+    'END:VEVENT', 'END:VCALENDAR', ''
+  ];
+  const href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
+  return '<a class="text-action" download="' + esc(ceremony.id) + '.ics" href="' + esc(href) + '">Add to calendar</a>';
+}
+
 function celebrations() {
   return `<section class="chapter events" aria-label="Wedding celebrations">${events.map(c=>`<article class="ceremony">
     ${paper()}<div class="on-paper"><p class="kicker">The ceremony</p><h2>${esc(c.name)}</h2>
     <div class="date-line"><span>${esc(date(c.start,{weekday:'long'}))}</span><strong>${esc(date(c.start,{day:'2-digit'}))}</strong><span>${esc(date(c.start,{month:'long',year:'numeric'}))}</span></div>
-    <p>${esc(time(c.start))}${c.end?' – '+esc(time(c.end)):''} IST</p><p>${esc(venue(c.venue).name)}</p>${c.description?'<p>'+esc(c.description)+'</p>':''}</div></article>`).join('')}</section>`;
+    <p>${esc(time(c.start))}${c.end?' – '+esc(time(c.end)):''} IST</p><p>${esc(venue(c.venue).name)}</p>${c.description?'<p>'+esc(c.description)+'</p>':''}
+    ${calendarLink(c)}</div></article>`).join('')}</section>`;
 }
 function directions() {
   return `<section class="chapter venues" aria-label="Venue and directions">${venues.map(v=>`<article><p class="kicker">${esc(events.filter(c=>c.venue===v.id).map(c=>c.name).join(' & '))} venue</p><h2>${esc(v.name)}</h2><address>${v.address.map(esc).join('<br>')}</address>
